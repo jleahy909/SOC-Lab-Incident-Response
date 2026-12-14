@@ -56,3 +56,13 @@ No unauthorized access was demonstrated.
 ### Outcome
 
 The investigation successfully demonstrated the ability to generate, identify, and analyze a Windows authentication failure using Windows Event Viewer and Wazuh SIEM.
+
+## 4. Supporting Evidence
+
+### Windows Event Viewer
+
+![Windows Event ID 4625](evidence/windows-4625-failed-logon.png)
+
+### Wazuh SIEM
+
+![Wazuh Rule 60122](evidence/wazuh-60122-alert.png)
