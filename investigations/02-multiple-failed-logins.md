@@ -74,3 +74,29 @@ Potential limitations include:
 - Password-spraying activity across multiple accounts may not trigger this same-account rule.
 - Attackers may distribute attempts across longer time intervals to avoid the 60-second threshold.
 - Additional testing would be required to evaluate detection reliability across different endpoints and authentication methods.
+
+   ## 7. Supporting Evidence
+
+### Baseline Detection
+
+Three individual Windows authentication failures generated Wazuh Rule 60122 at Level 5.
+
+![Baseline failed-login alerts](evidence/wazuh-baseline-failed-logins.png)
+
+### Custom Correlation Detection
+
+Custom Rule 100100 successfully triggered at Level 10 following repeated failed authentications against the same account.
+
+![Custom Wazuh Rule 100100](evidence/wazuh-custom-rule-100100.png)
+
+### Correlated Authentication Activity
+
+The individual authentication failures and the custom correlation alert were observed in Wazuh.
+
+![Multiple failed logins and correlation alert](evidence/wazuh-multiple-failed-logins.png)
+
+### Negative-Control Test
+
+Three failed authentications against three different accounts generated individual alerts without triggering a new Rule 100100 correlation alert.
+
+![Negative-control test](evidence/wazuh-negative-control-test.png)
