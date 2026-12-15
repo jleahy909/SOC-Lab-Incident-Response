@@ -100,3 +100,57 @@ The individual authentication failures and the custom correlation alert were obs
 Three failed authentications against three different accounts generated individual alerts without triggering a new Rule 100100 correlation alert.
 
 ![Negative-control test](evidence/wazuh-negative-control-test.png)
+
+## 8. Rule Deployment and Validation
+
+### Configuration
+
+The custom detection was added to the Wazuh manager's local rules file:
+
+`/var/ossec/etc/rules/local_rules.xml`
+
+Before modification, a backup was created:
+
+```bash
+sudo cp /var/ossec/etc/rules/local_rules.xml /var/ossec/etc/rules/local_rules.xml.bak
+```
+
+### Configuration Validation
+
+The following command was used to validate the Wazuh analysis engine configuration:
+
+```bash
+sudo /var/ossec/bin/wazuh-analysisd -t
+```
+
+The validation completed without configuration errors.
+
+### Rule Activation
+
+The Wazuh manager was restarted to activate the custom rule:
+
+```bash
+sudo systemctl restart wazuh-manager
+```
+
+The manager's status was verified using:
+
+```bash
+sudo systemctl is-active wazuh-manager
+```
+
+**Observed result:** `active`
+
+### Detection Verification
+
+After activation, controlled authentication failures were generated against the Windows test accounts.
+
+The custom rule was verified in Wazuh Threat Hunting by filtering for:
+
+`rule.id: 100100`
+
+The positive test successfully generated a Level 10 alert. The negative-control test produced individual Level 5 alerts without generating a new Level 10 correlation alert.
+
+The custom detection rule is available in this repository:
+
+[detection-rules/windows-failed-login-correlation.xml](../detection-rules/windows-failed-login-correlation.xml)
