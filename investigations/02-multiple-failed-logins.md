@@ -154,3 +154,37 @@ The positive test successfully generated a Level 10 alert. The negative-control 
 The custom detection rule is available in this repository:
 
 [detection-rules/windows-failed-login-correlation.xml](../detection-rules/windows-failed-login-correlation.xml)
+
+## 9. Final Assessment and Cleanup
+
+### Final Assessment
+
+**Classification:** Benign - Authorized Security Testing
+
+The authentication failures were deliberately generated as part of a controlled security lab exercise.
+
+The investigation successfully demonstrated that Wazuh could detect individual Windows authentication failures and correlate repeated failures against the same account using custom Rule 100100.
+
+The negative-control test showed that failures distributed across three different accounts did not trigger the same correlation alert.
+
+These results support the effectiveness of the custom detection under the tested conditions. Additional validation and threshold tuning would be required before production deployment.
+
+### Cleanup
+
+After testing, the temporary Windows accounts `SOC-TestUser2` and `SOC-TestUser3` were removed.
+
+The original `SOC-TestUser` account was retained for future authorized security testing.
+
+### Lessons Learned
+
+- Established a baseline using Windows Event ID 4625 and Wazuh Rule 60122.
+- Developed a custom Wazuh correlation rule using frequency, timeframe, and target-account matching.
+- Validated the rule configuration before activation.
+- Tested both expected detections and negative-control behavior.
+- Documented the results, limitations, and supporting evidence.
+
+### Investigation Outcome
+
+**Status:** Completed
+
+The custom detection successfully identified repeated failed authentication attempts against the same account while avoiding a correlation alert during the different-account negative-control test.
