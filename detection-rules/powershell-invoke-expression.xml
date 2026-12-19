@@ -1,0 +1,9 @@
+
+<group name="windows,powershell,custom,">
+  <rule id="100101" level="8">
+    <if_sid>91802</if_sid>
+    <field name="win.eventdata.scriptBlockText" type="pcre2">(?i)\bInvoke-Expression\b</field>
+    <description>PowerShell dynamic execution using Invoke-Expression detected</description>
+    <group>powershell_execution,</group>
+  </rule>
+</group>
