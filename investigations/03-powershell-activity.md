@@ -146,3 +146,49 @@ During the corresponding test period, Wazuh generated no new Rule 100101 alerts.
 The custom Wazuh detection rule developed for this investigation is available here:
 
 [PowerShell Invoke-Expression Detection Rule](../detection-rules/powershell-invoke-expression.xml)
+
+## 11. Final Assessment
+
+**Classification:** Benign — Authorized Security Testing
+
+### Investigation Summary
+
+A controlled PowerShell execution test was conducted to evaluate Windows Script Block Logging and Wazuh's ability to identify potentially suspicious PowerShell behavior.
+
+Windows Event Viewer successfully recorded the activity using Event ID 4104.
+
+During the initial test, no corresponding Wazuh alert was observed. A custom detection rule, ID 100101, was subsequently developed to identify PowerShell script blocks containing `Invoke-Expression`.
+
+The rule was validated and activated successfully.
+
+### Detection Results
+
+The positive test generated a Level 8 Wazuh alert when `Invoke-Expression` was executed.
+
+The negative-control test demonstrated that an ordinary `Write-Output` command did not generate a new Rule 100101 alert.
+
+Both tests produced the expected results.
+
+### Security Assessment
+
+The observed activity was authorized and deliberately generated for security testing.
+
+Although `Invoke-Expression` can be used in malicious PowerShell scripts, its presence alone does not establish malicious intent.
+
+Additional evidence, such as the initiating process, execution context, subsequent activity, and known administrative behavior, would be required to assess a real-world alert.
+
+### Lessons Learned
+
+- Enabled and validated PowerShell Script Block Logging.
+- Investigated Event ID 4104 in Windows Event Viewer.
+- Configured Wazuh to collect PowerShell Operational events.
+- Evaluated existing PowerShell detection coverage.
+- Developed and validated a custom Wazuh detection rule.
+- Performed positive and negative-control testing.
+- Documented technical findings and supporting evidence.
+
+### Investigation Outcome
+
+**Status:** Completed
+
+The investigation successfully demonstrated endpoint telemetry collection, PowerShell activity analysis, custom detection development, and controlled detection validation.
