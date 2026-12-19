@@ -106,3 +106,43 @@ The detection rule successfully identified the tested `Invoke-Expression` activi
 - Script Block Logging must be enabled and collected for the detection to work.
 - The rule identifies potentially suspicious behavior but cannot independently determine malicious intent.
 - Further testing would be required before deploying the rule in a production environment.
+
+## 9. Supporting Evidence
+
+### PowerShell Logging Verification
+
+Windows Event ID 4104 confirms that PowerShell Script Block Logging was enabled and recording script content.
+
+![PowerShell Event ID 4104 baseline](evidence/windows-powershell-4104-baseline.png)
+
+### Dynamic PowerShell Execution
+
+Windows recorded the command executed through `Invoke-Expression`.
+
+![Dynamic PowerShell execution](evidence/windows-powershell-dynamic-execution.png)
+
+A separate Event ID 4104 record captured the `Invoke-Expression` instruction itself.
+
+![Invoke-Expression execution](evidence/windows-powershell-invoke-expression.png)
+
+### Successful Custom Detection
+
+Wazuh generated Rule 100101 at Level 8 after detecting `Invoke-Expression` in PowerShell script block text.
+
+![Wazuh PowerShell Rule 100101](evidence/wazuh-powershell-rule-100101.png)
+
+### Negative-Control Test
+
+Windows Event Viewer recorded the ordinary PowerShell command without dynamic execution.
+
+![Windows negative-control event](evidence/windows-powershell-negative-control.png)
+
+During the corresponding test period, Wazuh generated no new Rule 100101 alerts.
+
+![Wazuh negative-control results](evidence/wazuh-powershell-negative-control.png)
+
+## 10. Detection Rule
+
+The custom Wazuh detection rule developed for this investigation is available here:
+
+[PowerShell Invoke-Expression Detection Rule](../detection-rules/powershell-invoke-expression.xml)
