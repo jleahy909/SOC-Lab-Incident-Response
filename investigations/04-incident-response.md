@@ -260,3 +260,122 @@ However, the absence of additional events in this fixed dataset does not prove t
 Further review of authentication records, endpoint telemetry, network connections, and account activity would be necessary to establish the full scope.
 
 **Current Scope Assessment:** One potentially compromised account and one potentially compromised workstation, with possible exposure of Finance information and an observed blocked connection attempt to a file server.
+
+## 11. Containment and Evidence Preservation
+
+**Response Status:** Proposed actions for a simulated incident. No actions were performed on real systems.
+
+### 11.1 Immediate Escalation
+
+Escalate the case to the incident response team due to evidence of potentially unauthorized RDP access, suspicious command execution, and possible Finance data exposure.
+
+Notify the SOC lead, relevant security administrators, and appropriate management through established incident response procedures.
+
+### 11.2 Endpoint Containment
+
+Recommend isolating `WIN-FIN-07` using the organization's endpoint detection and response platform.
+
+The objective is to prevent further unauthorized remote access, outbound communication, or lateral movement while preserving investigative access where possible.
+
+Isolation could interrupt Finance operations. Responders should coordinate with the affected department and preserve volatile evidence when feasible without unnecessarily delaying urgent containment.
+
+### 11.3 Account Containment
+
+Recommend temporarily disabling account `m.chen`, revoking active authentication sessions, and resetting credentials through a trusted administrative channel.
+
+The employee should be contacted through a verified communication method to determine whether the suspicious RDP activity was authorized.
+
+Additional credential exposure should be investigated before restoring access.
+
+### 11.4 Evidence Preservation
+
+Before disruptive remediation, where feasible, preserve:
+
+- Relevant Windows Security events, including authentication and process creation records.
+- PowerShell Operational logs containing Event ID 4104.
+- EDR process, network, and file-operation telemetry.
+- Firewall, VPN, and remote access logs.
+- File-system artifacts associated with `finance-audit.zip`.
+- Relevant volatile evidence, such as process and network state, if available.
+
+Record collection times, source systems, analyst actions, and evidence hashes where applicable.
+
+Evidence should be stored securely with appropriate access controls to support further investigation.
+
+## 12. Eradication Plan
+
+Following containment and evidence preservation, the incident response team should investigate whether unauthorized changes remain on `WIN-FIN-07`.
+
+Recommended checks include:
+
+1. Identify unexpected local accounts and unauthorized administrator memberships.
+2. Inspect scheduled tasks, services, startup locations, and other persistence mechanisms.
+3. Review suspicious processes, scripts, installed software, and security configuration changes.
+4. Investigate additional exposed credentials or unauthorized authentication paths.
+5. Review Remote Desktop configuration and the external RDP exception identified in `ASSET-04`.
+
+Any confirmed malicious changes should be removed using an approved remediation procedure.
+
+If the workstation's integrity cannot be established with sufficient confidence, rebuilding it from a trusted image is preferable to relying solely on individual cleanup actions.
+
+The supplied case evidence does not confirm that the attacker installed malware, created persistence, or modified accounts. These checks are investigative recommendations rather than established findings.
+
+## 13. Recovery Plan
+
+Once the security team determines that the threat has been adequately addressed, the organization can begin restoring normal operations.
+
+### 13.1 Workstation Recovery
+
+If necessary, rebuild `WIN-FIN-07` from a trusted, updated Windows image.
+
+Reapply approved security configurations, endpoint protection, logging policies, and operating system updates.
+
+### 13.2 Data Recovery
+
+Verify the integrity and availability of Finance documents.
+
+Restore affected files from verified clean backups only if data loss or corruption is established.
+
+The simulated evidence confirms deletion of the temporary ZIP archive, not deletion of the original Finance documents.
+
+### 13.3 Account Restoration
+
+Restore `m.chen`'s access only after appropriate credential remediation and security review.
+
+Verify that authentication uses approved access methods and that unauthorized sessions have been revoked.
+
+### 13.4 Operational Considerations
+
+Coordinate recovery with the Finance department to minimize business disruption.
+
+Avoid reconnecting an untrusted workstation solely because it appears functional or passes a malware signature scan.
+
+## 14. Recovery Validation and Monitoring
+
+Before approving return to service, responders should verify that:
+
+- Endpoint protection is active, updated, and reporting to the security monitoring platform.
+- No known unauthorized accounts, persistence mechanisms, or suspicious configuration changes remain.
+- Required Windows and PowerShell security logging is functioning.
+- The legitimate employee can authenticate using approved methods.
+- Relevant remote access restrictions and security policies are enforced.
+
+### Heightened Post-Incident Monitoring
+
+After restoration, conduct heightened monitoring for renewed suspicious authentication attempts, unexpected PowerShell activity, unauthorized account changes, and connections matching incident indicators.
+
+In particular, review activity involving `203.0.113.77` and the affected account and endpoint.
+
+This monitoring supplements normal SOC operations and helps evaluate whether remediation was effective.
+
+### Closure Requirements
+
+Before closing the incident, the response team should document:
+
+- The outcome of containment, eradication, and recovery activities.
+- Any remaining evidence gaps or unresolved risks.
+- The results of recovery validation.
+- Whether further investigation of possible Finance data exposure is required.
+- Any necessary legal, privacy, management, or regulatory notification review.
+
+**Case Limitation:** No actual response, recovery, or validation actions were executed during this simulated exercise. The procedures above represent proposed analyst recommendations.
