@@ -162,3 +162,101 @@ Important limitations include:
 - A clean malware signature scan (`EDR-06`) does not establish that the workstation was uncompromised.
 
 These limitations are considered in the final incident classification and response recommendations.
+
+## 8. Incident Classification
+
+**Final Classification:** Probable Compromise  
+**Severity:** High  
+**Confidence:** Moderate to High
+
+The investigation identified strong indicators of potentially unauthorized remote access to `WIN-FIN-07`.
+
+Records `SEC-06` and `SEC-07` show fourteen failed RDP authentication attempts followed by a successful login from the same unrecognized external IP address.
+
+Records `SEC-08` through `SEC-10` associate special privileges and subsequent Command Prompt and PowerShell execution with the successful remote session.
+
+PowerShell and endpoint records further document system enumeration, Finance file enumeration, archive creation, outbound network communication, and archive deletion.
+
+The combined sequence strongly suggests potentially unauthorized activity.
+
+However, the employee's authorization has not been independently verified, and the supplied evidence does not establish the identity or intent of the person controlling the session.
+
+For these reasons, the incident is classified as a probable compromise rather than a confirmed compromise.
+
+## 9. Potential Impact and Data Exfiltration Assessment
+
+### 9.1 Finance Data Access and Staging
+
+Record `PS-04` shows PowerShell enumerating files in the employee's Finance directory.
+
+Record `PS-05` contains a command to compress the Finance directory contents into a temporary ZIP archive.
+
+Record `EDR-03` confirms that `finance-audit.zip` was subsequently created.
+
+These findings are consistent with potential data collection and staging.
+
+The available evidence does not independently verify the archive's contents.
+
+### 9.2 Possible Data Exfiltration
+
+Record `EDR-04` shows `powershell.exe` establishing an outbound TLS connection to `203.0.113.77:443`.
+
+Record `FW-03` corroborates the connection and reports approximately 2.3 MB outbound and 19 KB inbound.
+
+The destination address matches the source of the earlier suspicious RDP activity.
+
+Record `EDR-05` subsequently documents deletion of the temporary ZIP archive.
+
+The sequence is consistent with possible staging, transfer, and cleanup activity.
+
+However, the available records do not establish that `finance-audit.zip` was transmitted or identify the contents of the encrypted communication.
+
+**Exfiltration Assessment:** Suspected, not confirmed.
+
+### 9.3 Evidence Needed for Confirmation
+
+Additional evidence that could clarify whether exfiltration occurred includes:
+
+- Complete PowerShell execution records or command-line telemetry showing an upload operation involving the archive.
+- Proxy, TLS inspection, or destination-side logs identifying the application-layer request and transferred content.
+- File access records, forensic artifacts, or other endpoint telemetry linking the archive to the outbound transfer.
+
+Network flow volume alone is insufficient to establish which data was transmitted.
+
+## 10. Incident Scope
+
+### 10.1 Primary Affected Account
+
+**Account:** `m.chen`
+
+The account was used in the suspicious remote session and subsequent command execution.
+
+Credential compromise is suspected but has not been independently confirmed.
+
+### 10.2 Primary Affected Endpoint
+
+**Endpoint:** `WIN-FIN-07`
+
+The workstation was accessed remotely and used for PowerShell execution, Finance file enumeration, archive creation, and outbound network communication.
+
+Its integrity should be treated as potentially compromised pending further forensic investigation.
+
+### 10.3 Additional Systems
+
+**File Server:** `FS-FIN-01`
+
+Record `FW-04` documents an attempted SMB connection from `WIN-FIN-07` to `FS-FIN-01` on port 445.
+
+The connection was blocked by network segmentation.
+
+This establishes an attempted connection, not successful access or compromise of the file server.
+
+### 10.4 Scope Limitations
+
+The supplied evidence does not establish additional compromised accounts or endpoints.
+
+However, the absence of additional events in this fixed dataset does not prove that the incident was limited to one workstation.
+
+Further review of authentication records, endpoint telemetry, network connections, and account activity would be necessary to establish the full scope.
+
+**Current Scope Assessment:** One potentially compromised account and one potentially compromised workstation, with possible exposure of Finance information and an observed blocked connection attempt to a file server.
