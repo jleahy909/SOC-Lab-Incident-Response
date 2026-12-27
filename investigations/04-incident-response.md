@@ -72,3 +72,93 @@ The investigation prioritized three questions:
 3. **Was sensitive Finance data accessed or transferred?** Correlate file creation and deletion records with outbound network traffic while distinguishing suspected exfiltration from confirmed transfer.
 
 These questions guided the investigation and informed the subsequent incident classification and response recommendations.
+
+## 5. Incident Timeline
+
+The following timeline reconstructs the significant activity observed on December 21, 2026. All times are Eastern Standard Time (EST).
+
+| Time (EST) | Evidence | Observed Activity |
+|---|---|---|
+| 18:52:39 | SEC-02 | `m.chen`'s earlier local session ended. |
+| 21:40:12–21:42:03 | SEC-06 | Fourteen failed RDP authentication attempts targeted `m.chen` from `203.0.113.77`. |
+| 21:42:11 | SEC-07 | A successful RDP login occurred from the same IP address. Logon ID: `0x7A42F`. |
+| 21:42:12 | SEC-08 | Windows assigned special privileges to session `0x7A42F`. |
+| 21:43:01 | SEC-09, EDR-01 | `explorer.exe` launched `cmd.exe` under the suspicious session. |
+| 21:43:33 | SEC-10, EDR-02 | `cmd.exe` launched `powershell.exe` with `-NoProfile -ExecutionPolicy Bypass`. |
+| 21:43:41 | PS-02 | PowerShell executed commands to identify the user, hostname, and network configuration. |
+| 21:44:09 | PS-03 | PowerShell queried local Administrators group membership. |
+| 21:44:38 | PS-04 | PowerShell enumerated files in the employee's Finance directory. |
+| 21:45:06 | PS-05 | PowerShell issued a command to compress Finance directory contents into `finance-audit.zip`. |
+| 21:45:12 | EDR-03 | EDR recorded creation of `finance-audit.zip`, measuring 1,842,117 bytes. |
+| 21:45:47 | EDR-04, FW-03 | PowerShell established an encrypted outbound connection to `203.0.113.77:443`. The firewall recorded approximately 2.3 MB outbound. |
+| 21:46:10 | EDR-05 | PowerShell deleted `finance-audit.zip`. |
+| 21:46:18 | FW-04 | An SMB connection attempt from the workstation to `FS-FIN-01` was blocked. |
+| 21:46:52 | SEC-11 | The suspicious RDP session ended. |
+
+### Timeline Interpretation
+
+The sequence began with repeated failed remote authentications followed by a successful login from the same unrecognized external address.
+
+The subsequent activity included system enumeration, local administrator discovery, Finance file enumeration, archive creation, encrypted outbound communication, and deletion of the temporary archive.
+
+This combination is consistent with a potentially unauthorized remote session involving reconnaissance, possible data staging, and possible exfiltration.
+
+However, the available evidence does not establish the identity of the person controlling the session or confirm that the archive was transmitted.
+
+## 6. Evidence Correlation
+
+### 6.1 Authentication and Process Execution
+
+Records `SEC-07`, `SEC-08`, `SEC-09`, and `SEC-10` share Logon ID `0x7A42F`.
+
+This connects the successful RDP authentication, assignment of special privileges, and subsequent Command Prompt and PowerShell process execution to the same Windows logon session.
+
+Endpoint telemetry (`EDR-01` and `EDR-02`) further corroborates the process relationship:
+
+`explorer.exe` → `cmd.exe` → `powershell.exe`
+
+This supports the conclusion that the command execution occurred within the suspicious remote logon session rather than an unrelated session.
+
+### 6.2 PowerShell Activity and File Creation
+
+Record `PS-05` contains a PowerShell `Compress-Archive` command targeting files in the Finance directory.
+
+Six seconds later, `EDR-03` records creation of the specified ZIP archive.
+
+The relationship between the command, file path, and timestamps provides corroborating evidence that the archive was created.
+
+The actual contents of the ZIP archive were not preserved in the supplied evidence.
+
+### 6.3 Authentication Source and Outbound Network Activity
+
+Records `SEC-06` and `SEC-07` identify `203.0.113.77` as the source of the failed and successful RDP authentication attempts.
+
+Later, `EDR-04` records PowerShell establishing an outbound connection to the same address.
+
+Record `FW-03` corroborates the outbound network session and reports approximately 2.3 MB sent from the workstation and 19 KB received.
+
+The reuse of the same address across authentication and outbound communication increases suspicion that these activities were related.
+
+The encrypted connection and network flow counters do not independently prove which information, if any, was exfiltrated.
+
+### 6.4 Attempted Access to Finance File Server
+
+Record `FW-04` identifies an attempted SMB connection from `WIN-FIN-07` to `FS-FIN-01` over port 445.
+
+The connection was blocked by network segmentation controls.
+
+This may indicate attempted access to another Finance resource, but the record does not establish successful file server access or lateral movement.
+
+## 7. Evidence Limitations
+
+The investigation relies on a fixed, synthetic dataset with incomplete visibility.
+
+Important limitations include:
+
+- The employee was not interviewed to verify whether the RDP session was authorized.
+- No confirmed application-layer contents are available for the outbound TLS connection.
+- The original contents of `finance-audit.zip` were not independently verified.
+- The supplied records do not establish whether additional accounts or endpoints were compromised.
+- A clean malware signature scan (`EDR-06`) does not establish that the workstation was uncompromised.
+
+These limitations are considered in the final incident classification and response recommendations.
