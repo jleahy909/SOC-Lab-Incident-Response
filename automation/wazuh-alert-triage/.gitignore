@@ -1,0 +1,17 @@
+
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local alert datasets and test files
+data/
+
+# Generated reports
+reports/
+
+# Local environment settings
+.env
+.env.*
