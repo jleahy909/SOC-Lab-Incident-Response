@@ -65,11 +65,38 @@ The SSH forwarding rule maps Windows port `2222` to Linux port `22`.
 
 ### Architecture Diagram
 
-> **TO ADD:** Network architecture diagram illustrating the Windows host, VirtualBox NAT, Wazuh virtual machine, and communication ports.
+
+### Architecture Diagram
+
+```mermaid
+flowchart TB
+    subgraph Host["Windows 11 Host"]
+        Agent["Wazuh Windows Agent"]
+        Browser["Web Browser"]
+        Terminal["PowerShell / SSH Client"]
+
+        subgraph VM["VirtualBox NAT — Wazuh Linux VM"]
+            Manager["Wazuh Manager"]
+            Indexer["Wazuh Indexer"]
+            Dashboard["Wazuh Dashboard"]
+        end
+    end
+
+    Agent -->|"TCP 1514 / Agent events"| Manager
+    Browser -->|"HTTPS 127.0.0.1:8443 → 443"| Dashboard
+    Terminal -->|"SSH 127.0.0.1:2222 → 22"| VM
+    Manager --> Indexer
+    Dashboard --> Indexer
+```
+
+
 
 ### Network Configuration Evidence
 
-> **TO ADD:** Screenshot of the VirtualBox NAT port forwarding configuration.
+The following screenshot documents the VirtualBox NAT port forwarding configuration used to access the Wazuh virtual machine from the Windows host.
+
+![VirtualBox NAT port forwarding configuration](evidence/virtualbox-nat-port-forwarding.png)
+
 
 ## 4. Wazuh Server Deployment
 
@@ -81,41 +108,45 @@ Configured the virtual machine with 8 GB RAM, 4 virtual CPUs, and NAT networking
 
 ### Service Verification
 
-Verified the Wazuh Manager was running using:
+Verified that the three primary Wazuh components were running on the Linux virtual machine.
+
+**Wazuh Manager**
 
 ```bash
 sudo systemctl is-active wazuh-manager
 ```
 
-Result:
+Expected and observed result:
 
 ```text
 active
 ```
 
-Verified the Wazuh Dashboard using:
+**Wazuh Dashboard**
 
 ```bash
 sudo systemctl is-active wazuh-dashboard
 ```
 
-Result:
+Expected and observed result:
 
 ```text
 active
 ```
 
-Verified the Wazuh Indexer using:
+**Wazuh Indexer**
 
 ```bash
 sudo systemctl is-active wazuh-indexer
 ```
 
-Result:
+Expected and observed result:
 
 ```text
 active
 ```
+
+All three services were confirmed active during the infrastructure validation process.
 
 ### Server IP Verification
 
@@ -129,14 +160,15 @@ Confirmed the VM was assigned `10.0.2.15`.
 
 ### Dashboard Access
 
-Configured VirtualBox port forwarding to access the Wazuh dashboard through:
+Configured VirtualBox port forwarding to access the Wazuh dashboard from the Windows host.
+
+**Dashboard URL:**
 
 ```text
 https://127.0.0.1:8443
 ```
 
-The dashboard was accessible from the Windows host using HTTPS.
-
+The dashboard was successfully accessed through HTTPS from the Windows host.
 ## 5. Access Control & Security
 
 ### Credential Management
@@ -208,11 +240,23 @@ The initial monitoring session displayed 605 matching events, including:
 
 These events demonstrate centralized collection and analysis of Windows security telemetry.
 
+
 ### Endpoint Monitoring Evidence
 
-> **TO ADD:** Screenshot of the active Windows agent.
+The Windows 11 endpoint was enrolled in Wazuh and confirmed to be actively communicating with the manager.
 
-> **TO ADD:** Screenshot showing collected security events in Threat Hunting.
+The screenshot below shows agent `Windows-SOC-Lab-New` (ID `001`) with an Active status and Wazuh agent version 4.14.11.
+
+![Active Windows Wazuh agent](evidence/wazuh-windows-agent-active.png)
+
+
+### Windows Event Collection Verification
+
+Wazuh Threat Hunting confirmed that the Windows endpoint was actively sending security monitoring events to the manager.
+
+The dashboard returned 324 matching alerts within the selected 24-hour period. The displayed events included registry-monitoring alerts with Wazuh Rules 751 and 597 at Level 5.
+
+![Windows endpoint event collection in Wazuh](evidence/wazuh-windows-event-collection.png)
 
 ## 7. Troubleshooting
 
@@ -314,6 +358,14 @@ This deployment provided practical experience with:
 
 ## 10. Supporting Evidence
 
-> **TO ADD:** Screenshots demonstrating infrastructure configuration, agent connectivity, and successful event collection.
+The following screenshots document the configuration and validation of the Wazuh SOC lab infrastructure.
 
-All screenshots will be reviewed to remove credentials, authentication tokens, and sensitive information before publication.
+| Evidence | Description |
+|---|---|
+| [VirtualBox NAT Port Forwarding](evidence/virtualbox-nat-port-forwarding.png) | Documents the NAT forwarding rules used for Wazuh agent communication, enrollment, dashboard access, and SSH administration. |
+| [Windows Agent Connectivity](evidence/wazuh-windows-agent-active.png) | Confirms that the Windows 11 endpoint was enrolled in Wazuh and reporting an Active status. |
+| [Windows Event Collection](evidence/wazuh-windows-event-collection.png) | Shows Wazuh Threat Hunting displaying 324 matching endpoint alerts within the selected 24-hour period. |
+
+These screenshots demonstrate infrastructure configuration, endpoint connectivity, and successful alert collection.
+
+The screenshots were reviewed to ensure that credentials, authentication tokens, and unnecessary personal information were not exposed.
