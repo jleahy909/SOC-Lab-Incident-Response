@@ -166,3 +166,21 @@ ChatGPT assisted with instructional guidance, Python code drafting, troubleshoot
 I performed the configuration steps, executed the scripts, investigated errors, and verified the results using real sanitized alert data and synthetic test records.
 
 This project is a learning and portfolio exercise and is not presented as production-ready SOC software.
+
+## 12. Validation Evidence
+
+The following screenshots demonstrate the tool processing the included synthetic dataset.
+
+### Python Terminal Output
+
+The analyzer successfully processed five synthetic alerts, summarized their severity levels, and identified two priority alerts.
+
+![Wazuh alert triage terminal output](evidence/automation-triage-terminal.png)
+
+### Generated Markdown Report
+
+The Python script automatically generated an analyst-readable Markdown report containing alert counts, severity distributions, detection rules, and priority alert details.
+
+![Automatically generated Wazuh triage report](evidence/automation-triage-report.png)
+
+**Evidence note:** Both screenshots use the synthetic example dataset. They do not depict an actual cybersecurity incident or confidential Wazuh logs. Real lab alert data was used separately during development and validation.
